@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCA Biology - Premium Smartboard</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        },
+                        academic: {
+                            blue: '#1e3a8a',
+                            light: '#eff6ff',
+                            text: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Styling & Glassmorphism */
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #334155;
+            overflow: hidden; /* Prevent body scroll, everything contained */
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(30, 58, 138, 0.05);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Animations */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-item {
+            opacity: 0;
+            animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Presentation Notes Formatting */
+        .term {
+            color: #1d4ed8;
+            font-weight: 600;
+            background: #dbeafe;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.25rem;
+            display: inline-block;
+        }
+        
+        .highlight {
+            color: #b91c1c;
+            font-weight: 600;
+        }
+
+        .exam-box {
+            background: linear-gradient(to right, #fef2f2, white);
+            border-left: 4px solid #ef4444;
+            padding: 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .fact-box {
+            background: linear-gradient(to right, #f0fdf4, white);
+            border-left: 4px solid #22c55e;
+            padding: 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .tip-box {
+            background: linear-gradient(to right, #fffbeb, white);
+            border-left: 4px solid #f59e0b;
+            padding: 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        ul.styled-list {
+            list-style: none;
+            padding-left: 0.5rem;
+        }
+        
+        ul.styled-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        ul.styled-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+            font-size: 1.25rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        /* Canvas specifically optimized for XP Pen */
+        canvas {
+            touch-action: none; /* Crucial for stylus/touch drawing */
+            cursor: crosshair;
+        }
+
+        /* Tool active state */
+        .tool-active {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col font-sans">
+
+    <!-- HEADER -->
+    <header class="glass-panel h-16 flex items-center justify-between px-6 z-20 shrink-0">
+        <div class="flex items-center gap-4">
+            <div class="h-10 w-10 bg-academic-blue text-white rounded-xl flex items-center justify-center font-heading font-bold text-xl shadow-md">
+                CCA
+            </div>
+            <div>
+                <h1 class="font-heading font-bold text-academic-blue text-lg leading-tight">Capital Coaching Academy</h1>
+                <p class="text-xs text-slate-500 font-medium">Biology with Sir Jawad Ali | Chapter 1: Cell Structure</p>
+            </div>
+        </div>
+
+        <div class="flex flex-col items-center flex-1 max-w-md mx-8">
+            <div class="flex justify-between w-full text-xs font-semibold text-slate-500 mb-1">
+                <span>Lecture 01: The Nucleus</span>
+                <span id="slide-indicator">Slide 1 / 25</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 4%"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="toggleFullscreen()" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Fullscreen">
+                <i class="ph ph-corners-out text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 flex w-full relative overflow-hidden">
+        
+        <!-- LEFT PANEL: PRESENTATION SLIDES (45%) -->
+        <section class="w-[45%] h-full flex flex-col p-6 z-10 relative">
+            <div class="glass-panel flex-1 rounded-2xl shadow-xl p-8 overflow-y-auto relative flex flex-col">
+                <div id="slide-header" class="mb-6 border-b border-slate-100 pb-4">
+                    <h2 id="slide-title" class="font-heading text-3xl font-bold text-slate-800 tracking-tight">Loading...</h2>
+                </div>
+                
+                <div id="slide-content" class="flex-1 text-lg text-slate-700 leading-relaxed">
+                    <!-- Dynamic Content Injected Here -->
+                </div>
+            </div>
+
+            <!-- Slide Navigation Floating Buttons -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-4 glass-panel px-4 py-2 rounded-full shadow-lg">
+                <button onclick="prevSlide()" class="p-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-full transition" title="Previous Slide (Left Arrow)">
+                    <i class="ph ph-caret-left text-2xl"></i>
+                </button>
+                <button onclick="openIndexModal()" class="px-4 py-1 text-sm font-semibold text-slate-600 hover:text-blue-600 transition">
+                    <i class="ph ph-list-dashes mr-2"></i>Index
+                </button>
+                <button onclick="nextSlide()" class="p-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-full transition" title="Next Slide (Right Arrow/Space)">
+                    <i class="ph ph-caret-right text-2xl"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: INTERACTIVE WHITEBOARD (55%) -->
+        <section class="w-[55%] h-full relative bg-white border-l border-slate-200">
+            <!-- Whiteboard Toolbar (Floating) -->
+            <div class="absolute top-6 right-6 glass-panel rounded-xl shadow-lg p-2 flex flex-col gap-2 z-20">
+                
+                <!-- Tools -->
+                <button id="btn-pen" onclick="setTool('pen')" class="w-10 h-10 flex items-center justify-center rounded-lg border border-transparent tool-active transition" title="Pen Tool">
+                    <i class="ph ph-pencil-simple text-xl"></i>
+                </button>
+                <button id="btn-eraser" onclick="setTool('eraser')" class="w-10 h-10 flex items-center justify-center rounded-lg border border-transparent text-slate-600 hover:bg-slate-50 transition" title="Eraser">
+                    <i class="ph ph-eraser text-xl"></i>
+                </button>
+
+                <div class="h-px w-full bg-slate-200 my-1"></div>
+
+                <!-- Colors -->
+                <button onclick="setColor('#000000', this)" class="color-btn w-10 h-10 flex items-center justify-center rounded-lg border-2 border-slate-800 hover:scale-105 transition" title="Black">
+                    <div class="w-5 h-5 rounded-full bg-black"></div>
+                </button>
+                <button onclick="setColor('#1d4ed8', this)" class="color-btn w-10 h-10 flex items-center justify-center rounded-lg border-2 border-transparent hover:scale-105 transition" title="Blue">
+                    <div class="w-5 h-5 rounded-full bg-blue-700"></div>
+                </button>
+                <button onclick="setColor('#b91c1c', this)" class="color-btn w-10 h-10 flex items-center justify-center rounded-lg border-2 border-transparent hover:scale-105 transition" title="Red">
+                    <div class="w-5 h-5 rounded-full bg-red-700"></div>
+                </button>
+                <button onclick="setColor('#15803d', this)" class="color-btn w-10 h-10 flex items-center justify-center rounded-lg border-2 border-transparent hover:scale-105 transition" title="Green">
+                    <div class="w-5 h-5 rounded-full bg-green-700"></div>
+                </button>
+
+                <div class="h-px w-full bg-slate-200 my-1"></div>
+
+                <!-- Thickness -->
+                <button onclick="setThickness(2, this)" class="thick-btn w-10 h-10 flex items-center justify-center rounded-lg border-2 border-blue-500 bg-blue-50 transition" title="Thin">
+                    <div class="w-1 h-1 rounded-full bg-slate-800"></div>
+                </button>
+                <button onclick="setThickness(4, this)" class="thick-btn w-10 h-10 flex items-center justify-center rounded-lg border-2 border-transparent transition" title="Medium">
+                    <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                </button>
+                <button onclick="setThickness(8, this)" class="thick-btn w-10 h-10 flex items-center justify-center rounded-lg border-2 border-transparent transition" title="Thick">
+                    <div class="w-3.5 h-3.5 rounded-full bg-slate-800"></div>
+                </button>
+
+                <div class="h-px w-full bg-slate-200 my-1"></div>
+
+                <!-- Actions -->
+                <button onclick="undo()" class="w-10 h-10 flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-50 transition" title="Undo">
+                    <i class="ph ph-arrow-u-up-left text-xl"></i>
+                </button>
+                <button onclick="clearBoard()" class="w-10 h-10 flex items-center justify-center rounded-lg text-slate-600 hover:bg-red-50 hover:text-red-600 transition" title="Clear Board">
+                    <i class="ph ph-trash text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Canvas Container -->
+            <div id="canvas-container" class="w-full h-full cursor-crosshair">
+                <canvas id="whiteboard" class="w-full h-full"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Slide Index Modal -->
+    <div id="index-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="glass-panel w-full max-w-2xl max-h-[80vh] rounded-2xl shadow-2xl flex flex-col transform scale-95 transition-transform duration-300" id="index-modal-content">
+            <div class="flex justify-between items-center p-6 border-b border-slate-200">
+                <h3 class="text-xl font-heading font-bold text-academic-blue">Slide Index</h3>
+                <button onclick="closeIndexModal()" class="text-slate-400 hover:text-slate-700 transition">
+                    <i class="ph ph-x text-2xl"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <ul id="index-list" class="grid grid-cols-2 gap-2">
+                    <!-- Generated via JS -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        /* ==========================================================================
+           1. CONTENT DATA (Parsed strictly from Document)
+           ========================================================================== */
+        const slides = [
+            {
+                title: "1. The Nucleus: Introduction",
+                content: `
+                    <div class="animate-item">
+                        <div class="fact-box">
+                            <h4 class="font-bold text-green-800 mb-2 flex items-center gap-2">
+                                <i class="ph ph-book-open"></i> Definition
+                            </h4>
+                            <p>"The <span class="term">Nucleus</span> is a prominent, double-membrane-bound organelle found in eukaryotic cells. It is the control center that directs all cellular activities and stores genetic information."</p>
+                        </div>
+                    </div>
+                    <div class="animate-item mt-6">
+                        <h4 class="font-bold text-slate-800 mb-3 text-xl border-b pb-2">Common Names of the Nucleus</h4>
+                        <ul class="styled-list">
+                            <li><strong>Headquarter</strong> of the cell</li>
+                            <li><strong>Heart</strong> of the cell</li>
+                            <li><strong>Brain</strong> of the cell</li>
+                            <li><strong>Commanding unit</strong> of the cell</li>
+                            <li><strong>Controller</strong> of the cell</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: "Key Facts at a Glance",
+                content: `
+                    <div class="animate-item">
+                        <ul class="styled-list space-y-4">
+                            <li>
+                                <span class="text-blue-600 font-bold">Discovery:</span> 
+                                Discovered by <span class="highlight">Robert Brown in 1831</span> in orchid root cells. First cell organelle ever to be discovered.
+                            </li>
+                            <li>
+                                <span class="text-blue-600 font-bold">Etymology:</span> 
+                                Derived from Latin <span class="term">nux</span> (nut) or Greek <span class="term">karyon</span> (central commander).
+                            </li>
+                            <li>
+                                <span class="text-blue-600 font-bold">Presence:</span> 
+                                Found in eukaryotic cells; visible only when the cell is in a non-dividing stage.
+                            </li>
+                            <li>
+                                <span class="text-blue-600 font-bold">Karyokinesis:</span> 
+                                The division of the nucleus; occurs during M-phase of the cell cycle.
+                            </li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: "2. Open vs. Closed Mitosis",
+                content: `
+                    <div class="grid grid-cols-1 gap-6">
+                        <div class="animate-item glass-panel p-5 rounded-xl border-l-4 border-l-blue-500">
+                            <h4 class="font-bold text-xl text-blue-700 mb-2">Open Mitosis</h4>
+                            <p><strong>Definition:</strong> The nuclear envelope <span class="highlight">completely disassembles</span> at the beginning of mitosis (Prophase/Prometaphase) and reforms at the end (Telophase).</p>
+                            <p class="mt-2 text-sm bg-slate-100 p-2 rounded"><strong>Occurrence:</strong> Found in all multicellular animals and plants.</p>
+                        </div>
+                        
+                        <div class="animate-item glass-panel p-5 rounded-xl border-l-4 border-l-emerald-500">
+                            <h4 class="font-bold text-xl text-emerald-700 mb-2">Closed Mitosis</h4>
+                            <p><strong>Definition:</strong> The nuclear envelope <span class="highlight">remains fully intact</span> throughout mitosis. Chromosomes segregate within the sealed nuclear membrane.</p>
+                            <p class="mt-2 text-sm bg-slate-100 p-2 rounded"><strong>Occurrence:</strong> Found in unicellular eukaryotes — yeast (Saccharomyces cerevisiae), slime molds, some fungi.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "3. Nucleoid vs. Nucleus",
+                content: `
+                    <div class="animate-item">
+                        <div class="exam-box">
+                            <h4 class="font-bold text-red-800 mb-2 flex items-center gap-2">
+                                <i class="ph ph-warning-circle text-xl"></i> MDCAT / Exam Focus
+                            </h4>
+                            <p class="text-sm">Understand the strict differences between Prokaryotic and Eukaryotic genetic storage.</p>
+                        </div>
+                        
+                        <table class="w-full text-left border-collapse mt-4 shadow-sm rounded-lg overflow-hidden">
+                            <thead class="bg-blue-800 text-white">
+                                <tr>
+                                    <th class="p-3 w-1/2">NUCLEOID (Prokaryotes)</th>
+                                    <th class="p-3 w-1/2">NUCLEUS (Eukaryotes)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white">
+                                <tr class="border-b">
+                                    <td class="p-3">Exclusively in Bacteria & Archaea</td>
+                                    <td class="p-3">Protists, Fungi, Plants, Animals</td>
+                                </tr>
+                                <tr class="border-b bg-slate-50">
+                                    <td class="p-3">NOT a separate organelle; region in cytoplasm.</td>
+                                    <td class="p-3">Distinct, membrane-bound organelle.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-red-600">Nuclear envelope is ABSENT. Naked DNA.</td>
+                                    <td class="p-3 font-semibold text-green-600">Enclosed by double-membrane envelope.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                title: "4. Location & Origin",
+                content: `
+                    <div class="animate-item mb-6">
+                        <h4 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2"><i class="ph ph-map-pin mr-2 text-blue-500"></i>Location</h4>
+                        <ul class="styled-list">
+                            <li><strong>Animal Cells:</strong> Mostly in the centre; can be at periphery (e.g., muscle cells).</li>
+                            <li><strong>Plant Cells:</strong> <span class="highlight">Slightly away from the centre</span> due to the large central vacuole.</li>
+                        </ul>
+                    </div>
+
+                    <div class="animate-item">
+                        <h4 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2"><i class="ph ph-clock-counter-clockwise mr-2 text-blue-500"></i>Origin</h4>
+                        <p class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                            Self-replicating organelle — arises from the division of a pre-existing nucleus.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                title: "Types of Cells by Nuclear Number",
+                content: `
+                    <div class="animate-item mb-4 glass-panel p-4 rounded-lg border-l-4 border-slate-400">
+                        <h4 class="font-bold text-lg text-slate-800">① Anucleated (Absent)</h4>
+                        <p>Cells that have lost their nucleus during maturity.</p>
+                        <p class="text-sm text-slate-500 mt-1"><strong>Examples:</strong> Mature phloem sieve tubes, mature RBCs, platelets, tracheids.</p>
+                    </div>
+
+                    <div class="animate-item mb-4 glass-panel p-4 rounded-lg border-l-4 border-blue-400">
+                        <h4 class="font-bold text-lg text-slate-800">② Mononucleated</h4>
+                        <p>Most cells contain a single nucleus (the normal default).</p>
+                    </div>
+
+                    <div class="animate-item mb-4 glass-panel p-4 rounded-lg border-l-4 border-indigo-400">
+                        <h4 class="font-bold text-lg text-slate-800">③ Binucleated / Dikaryotic</h4>
+                        <p>Exactly two nuclei.</p>
+                        <p class="text-sm text-slate-500 mt-1"><strong>Examples:</strong> Hepatocytes, cardiac muscle, Paramecium (macronucleus + micronucleus).</p>
+                    </div>
+                `
+            },
+            {
+                title: "Multinucleated Cells",
+                content: `
+                    <div class="animate-item mb-6">
+                        <h4 class="font-bold text-xl text-slate-800">④ Polynucleated / Multinucleated</h4>
+                        <p class="text-slate-600 mb-4">Cells with many nuclei (3 to 100+). Also known as <span class="term">Polykaryocytes</span>.</p>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                                <h5 class="font-bold text-blue-800 mb-1">Animals: Syncytia</h5>
+                                <p class="text-sm">E.g., Osteoclasts, skeletal muscle cells.</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                                <h5 class="font-bold text-green-800 mb-1">Plants & Fungi: Coenocytes</h5>
+                                <p class="text-sm">E.g., Opalina (protist).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="animate-item tip-box">
+                        <h4 class="font-bold text-amber-800 mb-1"><i class="ph ph-lightbulb text-xl align-middle mr-1"></i> Concept Note</h4>
+                        <p class="text-sm">Though both refer to multiple nuclei, the <strong>mechanism of formation</strong> differs completely between a syncytium and a coenocyte.</p>
+                    </div>
+                `
+            },
+            {
+                title: "A. Syncytium",
+                content: `
+                    <div class="animate-item">
+                        <div class="fact-box border-l-blue-500 bg-blue-50">
+                            <p><strong>Definition:</strong> A multinucleated mass formed by the <span class="highlight">physical fusion</span> of multiple individual mononucleated cells.</p>
+                            <p class="mt-2"><strong>Mechanism:</strong> Active cell-to-cell membrane fusion.</p>
+                        </div>
+
+                        <h4 class="font-bold text-slate-800 mb-3 mt-6 border-b pb-2">Key Examples:</h4>
+                        <ul class="styled-list">
+                            <li><strong>Skeletal Muscle Fibres:</strong> Formed by fusion of hundreds of myoblasts during embryo development.</li>
+                            <li><strong>Osteoclasts:</strong> Bone-resorbing cells from fusion of monocyte/macrophage cells.</li>
+                            <li><strong>Syncytiotrophoblast:</strong> Outer layer of embryonic placenta.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: "B. Coenocyte",
+                content: `
+                    <div class="animate-item">
+                        <div class="fact-box border-l-green-500 bg-green-50">
+                            <p><strong>Definition:</strong> Formed when repeated nuclear divisions (karyokinesis) occur <span class="highlight">WITHOUT</span> cytoplasmic division (cytokinesis).</p>
+                            <p class="mt-2"><strong>Mechanism:</strong> Repeated mitoses lacking cell splitting.</p>
+                        </div>
+
+                        <h4 class="font-bold text-slate-800 mb-3 mt-6 border-b pb-2">Key Examples:</h4>
+                        <ul class="styled-list">
+                            <li><strong>Liquid Endosperm of Coconut:</strong> Coconut water — massive free-nuclear coenocytic structure.</li>
+                            <li><strong>Filamentous Fungi:</strong> Aseptate hyphae (e.g., Mucor, Rhizopus).</li>
+                            <li><strong>Early Drosophila Embryo:</strong> 13 rapid nuclear divisions without cell division.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: "Size & Shape Overview",
+                content: `
+                    <div class="animate-item flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
+                        <div class="bg-blue-100 p-3 rounded-full text-blue-600">
+                            <i class="ph ph-ruler text-3xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-800">Size</h4>
+                            <p>Typically <strong>6–10 μm</strong> in diameter. It occupies about ~10% of total cell volume.</p>
+                        </div>
+                    </div>
+
+                    <div class="animate-item">
+                        <h4 class="font-bold text-xl text-slate-800 mb-3 border-b pb-2">Shapes by Cell Type</h4>
+                        <ul class="styled-list">
+                            <li><strong>Spherical / Oval:</strong> Hepatocytes, cuboidal epithelia, neurons.</li>
+                            <li><strong>Spindle-shaped / Elongated:</strong> Smooth muscle cells, fibroblasts.</li>
+                            <li><strong>Kidney / Horseshoe:</strong> Monocytes.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: "Segmented & Flattened Nuclei",
+                content: `
+                    <div class="animate-item mb-6">
+                        <h4 class="font-bold text-lg text-indigo-800 mb-2">Segmented / Lobed (WBCs)</h4>
+                        <div class="space-y-3 bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                            <p><strong>Neutrophils:</strong> Multi-lobed (3–5 lobes linked by thin threads).</p>
+                            <p><strong>Eosinophils:</strong> Bilobed ("spectacles" or "headphones" appearance).</p>
+                            <p><strong>Basophils:</strong> S-shaped, or bent lobes.</p>
+                        </div>
+                    </div>
+
+                    <div class="animate-item">
+                        <h4 class="font-bold text-lg text-amber-800 mb-2">Flattened & Peripheral</h4>
+                        <div class="space-y-3 bg-amber-50 p-4 rounded-lg border border-amber-100">
+                            <p><strong>Adipocytes (Fat cells):</strong> Pushed flat against membrane by a large lipid droplet — <span class="highlight">"signet ring"</span> appearance.</p>
+                            <p><strong>Skeletal Muscle Fibres:</strong> Multiple flattened nuclei located at the periphery beneath sarcolemma.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "5. Functions of the Nucleus",
+                content: `
+                    <div class="animate-item">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+                                <h5 class="font-bold text-blue-700 mb-1"><i class="ph ph-cpu mr-1"></i> Control Centre</h5>
+                                <p class="text-sm">Controls all metabolic activities and heredity.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+                                <h5 class="font-bold text-blue-700 mb-1"><i class="ph ph-database mr-1"></i> Storage</h5>
+                                <p class="text-sm">Contains cell's DNA organised into chromosomes.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+                                <h5 class="font-bold text-blue-700 mb-1"><i class="ph ph-copy mr-1"></i> Replication</h5>
+                                <p class="text-sm">Site of DNA replication before cell division.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100">
+                                <h5 class="font-bold text-blue-700 mb-1"><i class="ph ph-file-text mr-1"></i> Transcription</h5>
+                                <p class="text-sm">Site of RNA synthesis (mRNA, tRNA, rRNA).</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Functions Continued",
+                content: `
+                    <div class="animate-item">
+                        <ul class="styled-list space-y-4">
+                            <li class="bg-white p-3 rounded-lg shadow-sm">
+                                <strong class="text-indigo-700">Ribosome Synthesis:</strong> The nucleolus synthesises rRNA and assembles ribosomal subunits.
+                            </li>
+                            <li class="bg-white p-3 rounded-lg shadow-sm">
+                                <strong class="text-indigo-700">Gene Regulation:</strong> Contains proteins that regulate which genes are turned on/off.
+                            </li>
+                            <li class="bg-white p-3 rounded-lg shadow-sm">
+                                <strong class="text-indigo-700">Cell Division:</strong> Regulates and executes cell division by organising chromosomes.
+                            </li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: "6. Structure of the Nucleus",
+                content: `
+                    <div class="animate-item mb-6 text-center">
+                        <p class="text-lg font-semibold text-slate-700 mb-4">The nucleus consists of 4 main components:</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <span class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-bold shadow-sm border border-blue-200">1. Nuclear Envelope</span>
+                            <span class="bg-emerald-100 text-emerald-800 px-4 py-2 rounded-full font-bold shadow-sm border border-emerald-200">2. Nucleoplasm</span>
+                            <span class="bg-purple-100 text-purple-800 px-4 py-2 rounded-full font-bold shadow-sm border border-purple-200">3. Nucleoli</span>
+                            <span class="bg-rose-100 text-rose-800 px-4 py-2 rounded-full font-bold shadow-sm border border-rose-200">4. Chromatin</span>
+                        </div>
+                    </div>
+                    
+                    <div class="animate-item flex justify-center mt-8">
+                        <!-- Pure SVG Educational Diagram of Nucleus -->
+                        <svg viewBox="0 0 200 200" class="w-48 h-48 drop-shadow-xl">
+                            <!-- Outer membrane -->
+                            <circle cx="100" cy="100" r="90" fill="#e0e7ff" stroke="#4f46e5" stroke-width="4" stroke-dasharray="20 4"/>
+                            <!-- Inner membrane -->
+                            <circle cx="100" cy="100" r="82" fill="#ede9fe" stroke="#4f46e5" stroke-width="2"/>
+                            <!-- Nucleolus -->
+                            <circle cx="110" cy="90" r="25" fill="#7c3aed" opacity="0.9"/>
+                            <!-- Chromatin scribbles -->
+                            <path d="M40 100 Q 60 40, 80 120 T 120 140 T 160 80" fill="none" stroke="#a78bfa" stroke-width="3" opacity="0.6"/>
+                            <path d="M50 140 Q 80 180, 100 120 T 140 60 T 170 120" fill="none" stroke="#a78bfa" stroke-width="3" opacity="0.6"/>
+                        </svg>
+                    </div>
+                `
+            },
+            {
+                title: "6A. Nuclear Envelope",
+                content: `
+                    <div class="animate-item">
+                        <div class="fact-box">
+                            <p><strong>Definition:</strong> A double membrane (two parallel lipid bilayers) separating nucleoplasm from cytoplasm. Specialized portion of ER.</p>
+                            <p class="mt-1"><strong>Thickness:</strong> Each membrane is 6 nm thick.</p>
+                        </div>
+
+                        <h4 class="font-bold text-slate-800 mb-3 mt-6 border-b pb-2">Layers:</h4>
+                        <ul class="styled-list space-y-2">
+                            <li><strong>Outer Membrane:</strong> Continuous with ER; cytosolic surface studded with ribosomes.</li>
+                            <li><strong>Inner Membrane:</strong> Associated with proteins that bind nuclear lamina/chromatin.</li>
+                            <li><strong>Perinuclear Space:</strong> Fluid-filled space (10–50 nm wide) between membranes.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                title: "Nuclear Lamina",
+                content: `
+                    <div class="animate-item">
+                        <p class="text-slate-700 bg-slate-50 p-3 rounded mb-4"><strong>Definition:</strong> A dense protein network beneath the inner nuclear membrane.</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <h5 class="font-bold text-sm text-slate-500 uppercase tracking-wider">Composition (Lamins)</h5>
+                                <ul class="list-disc pl-5 mt-1">
+                                    <li>Lamin A</li>
+                                    <li>Lamin B</li>
+                                    <li>Lamin C</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-sm text-slate-500 uppercase tracking-wider">Functions</h5>
+                                <ul class="list-disc pl-5 mt-1 text-sm">
+                                    <li>Maintains shape</li>
+                                    <li>Anchors chromatin</li>
+                                    <li>Supports envelope</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="exam-box mt-4">
+                            <h4 class="font-bold text-red-700"><i class="ph ph-fire mr-1"></i> HIGH YIELD (Cell Cycle)</h4>
+                            <p class="text-sm mt-1"><strong>Phosphorylation</strong> of lamins by mitotic kinases causes envelope disassembly in Prophase. <strong>Dephosphorylation</strong> causes reassembly in Telophase.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Nuclear Pores & NPC",
+                content: `
+                    <div class="animate-item">
+                        <p class="mb-4">Inner & outer membranes connect at points called <span class="term">Nuclear Pores</span>, composed of proteins called <span class="highlight">nucleoporins</span>.</p>
+                        <p class="mb-4 text-sm bg-slate-100 p-2 rounded"><strong>Number varies:</strong> Egg cell (~30,000/nucleus), Erythrocyte (3-4/nucleus).</p>
+
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 mt-4">
+                            <h4 class="font-bold text-blue-900 mb-3 text-lg">Nuclear Pore Complex (NPC) Profile</h4>
+                            <ul class="styled-list text-sm">
+                                <li><strong>Structure:</strong> Large channels spanning both membranes.</li>
+                                <li><strong>Composition:</strong> ~30 different Nups (over 400 proteins total).</li>
+                                <li><strong>Diameter:</strong> ~120 nm overall; Central opening is 30 nm.</li>
+                                <li><strong>Symmetry:</strong> Octagonal (8-fold) rotational symmetry.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "NPC Components & Transport",
+                content: `
+                    <div class="animate-item mb-4">
+                        <h4 class="font-bold text-slate-800 border-b pb-1 mb-2">Transport Mechanisms</h4>
+                        <ul class="list-disc pl-5 text-sm space-y-1 mb-4">
+                            <li><strong>Passive:</strong> Small molecules (< 40 kDa).</li>
+                            <li><strong>Active (ATP/GTP needed):</strong> 
+                                <br>- <span class="term">Importins</span> carry cargo IN.
+                                <br>- <span class="term">Exportins</span> carry cargo OUT.
+                            </li>
+                            <li><strong>NLS (Nuclear Localisation Signal):</strong> Amino acid sequence (rich in lysine/arginine) required for import.</li>
+                        </ul>
+                    </div>
+
+                    <div class="animate-item">
+                        <h4 class="font-bold text-slate-800 border-b pb-1 mb-2">7 NPC Structural Components</h4>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                            <p>1. Cytoplasmic Ring</p>
+                            <p>2. Cytoplasmic Filaments</p>
+                            <p>3. Central Transport Channel (FG-Nups)</p>
+                            <p>4. Spoke Ring Complex</p>
+                            <p>5. Luminal Ring</p>
+                            <p>6. Nuclear Ring</p>
+                            <p class="col-span-2 font-bold text-blue-600">7. Nuclear Basket (faces nucleoplasm)</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "6B. Nucleoplasm",
+                content: `
+                    <div class="animate-item">
+                        <div class="fact-box">
+                            <h4 class="font-bold text-blue-800 mb-1">Definition</h4>
+                            <p>Also called Karyoplasm or Nuclear Sap. Highly viscous, transparent, homogeneous, semifluid, colloidal matrix inner to the inner membrane.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mt-6">
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <h4 class="font-bold text-slate-700 mb-2">Contains:</h4>
+                                <ul class="list-disc pl-5 text-sm space-y-1">
+                                    <li>Nucleic acids (DNA/RNA)</li>
+                                    <li>Histone & non-histone proteins</li>
+                                    <li>Enzymes (Polymersases)</li>
+                                    <li>Free nucleotides</li>
+                                    <li>Ions (Mg²⁺)</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <h4 class="font-bold text-slate-700 mb-2">Functions:</h4>
+                                <ul class="list-disc pl-5 text-sm space-y-1">
+                                    <li>Medium for nuclear reactions</li>
+                                    <li>Site for transcription/replication</li>
+                                    <li>Suspends chromatin and nucleolus</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "7. Nucleolus: Key Facts",
+                content: `
+                    <div class="animate-item">
+                        <p class="text-sm text-slate-500 mb-4 bg-slate-100 p-2 rounded"><strong>History:</strong> Observed by Fontana (1774); named by Bowman (1840).</p>
+                        
+                        <div class="space-y-3">
+                            <div class="flex gap-3 items-start">
+                                <i class="ph ph-check-circle text-xl text-blue-500 mt-1"></i>
+                                <div><strong>Definition:</strong> Dense, spherical body. <span class="highlight">NOT membrane-bound.</span></div>
+                            </div>
+                            <div class="flex gap-3 items-start">
+                                <i class="ph ph-check-circle text-xl text-blue-500 mt-1"></i>
+                                <div><strong>Number:</strong> Depends on species/activity.</div>
+                            </div>
+                            <div class="flex gap-3 items-start">
+                                <i class="ph ph-check-circle text-xl text-blue-500 mt-1"></i>
+                                <div><strong>Size:</strong> Larger in active cells (neurons), absent in sperm.</div>
+                            </div>
+                            <div class="flex gap-3 items-start">
+                                <i class="ph ph-check-circle text-xl text-blue-500 mt-1"></i>
+                                <div><strong>Position:</strong> Associated with NORs (Nucleolar Organiser Regions). 10 in humans (Chr 13, 14, 15, 21, 22).</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Nucleolus Composition & Cycle",
+                content: `
+                    <div class="animate-item flex justify-between gap-6 mb-6">
+                        <div class="w-1/2">
+                            <h4 class="font-bold text-slate-800 border-b pb-1 mb-2">Chemical Composition</h4>
+                            <ul class="styled-list text-sm">
+                                <li><strong class="text-blue-600">85%</strong> Proteins</li>
+                                <li><strong class="text-blue-600">10%</strong> RNA</li>
+                                <li><strong class="text-blue-600">5%</strong> DNA</li>
+                            </ul>
+                            <p class="text-xs text-slate-500 mt-2">Also: rDNA, 4 eukaryotic rRNAs, ~70 ribosomal proteins, enzymes.</p>
+                        </div>
+                        
+                        <div class="w-1/2 bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <h4 class="font-bold text-blue-900 border-b border-blue-200 pb-1 mb-2">Cell Division Cycle</h4>
+                            <p class="text-sm mb-2"><strong>Prophase:</strong> Disassembles/disappears as chromatin condenses.</p>
+                            <p class="text-sm"><strong>Telophase:</strong> Reassembles around NORs as transcription restarts.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Ultrastructure of Nucleolus",
+                content: `
+                    <div class="animate-item">
+                        <h4 class="font-bold text-slate-800 mb-4 text-center">Three Classic Zones</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-slate-300 pl-4">
+                                <h5 class="font-bold text-slate-700">A. Fibrillar Centre (FC)</h5>
+                                <p class="text-sm">Pale-staining, central. Contains inactive rDNA + RNA Pol I. Reservoir of rDNA.</p>
+                            </div>
+                            
+                            <div class="border-l-4 border-slate-600 pl-4 bg-slate-50 py-2">
+                                <h5 class="font-bold text-slate-800">B. Dense Fibrillar Component (DFC)</h5>
+                                <p class="text-sm">Dark, electron-dense surrounding FC. Contains actively transcribed rDNA (45S pre-rRNA). Site of active rRNA transcription.</p>
+                            </div>
+                            
+                            <div class="border-l-4 border-slate-300 pl-4">
+                                <h5 class="font-bold text-slate-700">C. Granular Component (GC)</h5>
+                                <p class="text-sm">Outermost. Maturing subunits + proteins. Site of subunit assembly (40S & 60S).</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "8. Ribosome Synthesis (Steps 1-3)",
+                content: `
+                    <div class="animate-item text-sm space-y-4">
+                        <div>
+                            <strong class="text-blue-700">Step 1: Transcription</strong><br>
+                            RNA Pol I transcribes rDNA in the DFC, producing <span class="term">45S pre-rRNA</span>.
+                        </div>
+                        
+                        <div>
+                            <strong class="text-blue-700">Step 2: Processing</strong><br>
+                            45S is cleaved into: 18S, 5.8S, and 28S rRNAs.
+                        </div>
+
+                        <div class="exam-box my-4">
+                            <h4 class="font-bold text-red-700 text-base">★ HIGH-YIELD: 5S rRNA Exception ★</h4>
+                            <p><strong>5S rRNA is NOT synthesised in the nucleolus.</strong> It is transcribed in the nucleoplasm by <strong>RNA Polymerase III</strong>, then imported into the nucleolus for assembly.</p>
+                        </div>
+
+                        <div>
+                            <strong class="text-blue-700">Step 3: Import of Proteins</strong><br>
+                            Ribosomal proteins (made in cytoplasm) enter nucleus via pores to nucleolus.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Ribosome Assembly (Steps 4-5)",
+                content: `
+                    <div class="animate-item">
+                        <h4 class="font-bold text-slate-800 mb-2">Step 4: Subunit Assembly</h4>
+                        <table class="w-full text-center border-collapse shadow-sm rounded-lg overflow-hidden mb-6">
+                            <thead class="bg-blue-800 text-white">
+                                <tr>
+                                    <th class="p-2 w-1/2">Small Subunit (40S)</th>
+                                    <th class="p-2 w-1/2">Large Subunit (60S)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white text-sm">
+                                <tr class="border-b"><td class="p-2">18S rRNA</td><td class="p-2">28S rRNA</td></tr>
+                                <tr class="border-b bg-slate-50"><td class="p-2">Ribosomal proteins</td><td class="p-2">5.8S rRNA</td></tr>
+                                <tr class="border-b"><td></td><td class="p-2">5S rRNA</td></tr>
+                                <tr class="bg-slate-50"><td></td><td class="p-2">Ribosomal proteins</td></tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="font-bold text-slate-800 mb-1">Step 5: Export to Cytoplasm</h4>
+                        <p class="text-sm bg-green-50 border-l-4 border-green-500 p-3 rounded">
+                            Mature 40S and 60S are exported. In cytoplasm, they combine during translation (with Mg²⁺) to form functional <strong>80S ribosomes</strong>.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                title: "Summary Flow Chart",
+                content: `
+                    <div class="animate-item flex justify-center">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center text-sm font-semibold text-slate-700 w-full max-w-sm">
+                            <div class="py-1">rDNA</div>
+                            <div class="text-blue-400">↓ (RNA Pol I in DFC)</div>
+                            <div class="py-1 bg-blue-50 rounded">45S Pre-rRNA</div>
+                            <div class="text-blue-400">↓ (Processing)</div>
+                            <div class="py-1">18S + 5.8S + 28S rRNAs</div>
+                            <div class="text-emerald-500 font-bold my-1 text-xs border border-emerald-200 p-1 rounded bg-emerald-50">+ 5S rRNA (from nucleoplasm, Pol III)</div>
+                            <div class="text-blue-400">↓</div>
+                            <div class="py-1">Assembly w/ imported Proteins</div>
+                            <div class="text-blue-400">↓</div>
+                            <div class="py-1 bg-indigo-50 rounded">40S & 60S Subunits</div>
+                            <div class="text-blue-400">↓ (Export via pores)</div>
+                            <div class="py-2 bg-green-100 text-green-800 rounded mt-1 shadow-sm">80S Functional Ribosome</div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        /* ==========================================================================
+           2. SLIDE NAVIGATION LOGIC
+           ========================================================================== */
+        let currentSlide = 0;
+
+        function renderSlide(index) {
+            const slide = slides[index];
+            const contentDiv = document.getElementById('slide-content');
+            
+            document.getElementById('slide-title').innerHTML = slide.title;
+            contentDiv.innerHTML = slide.content;
+            document.getElementById('slide-indicator').innerText = `Slide ${index + 1} / ${slides.length}`;
+            document.getElementById('progress-bar').style.width = `${((index + 1) / slides.length) * 100}%`;
+
+            // Reset animations
+            const items = contentDiv.querySelectorAll('.animate-item');
+            items.forEach((item, i) => {
+                item.style.animationDelay = `${i * 0.15}s`;
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                renderSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide(currentSlide);
+            }
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        /* ==========================================================================
+           3. WHITEBOARD LOGIC (Optimized for XP Pen/Stylus & Low Latency)
+           ========================================================================== */
+        const canvas = document.getElementById('whiteboard');
+        const container = document.getElementById('canvas-container');
+        // desynchronized: true reduces latency for stylus inputs in supported browsers
+        const ctx = canvas.getContext('2d', { desynchronized: true });
+        
+        let isDrawing = false;
+        let currentTool = 'pen'; // 'pen' or 'eraser'
+        let currentColor = '#000000';
+        let currentThickness = 2;
+        
+        // State for Undo
+        let paths = []; 
+        let currentPath = [];
+
+        function resizeCanvas() {
+            // Setup canvas for high-DPI displays while maintaining layout size
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            
+            // Save state before resize
+            const imageData = paths.length > 0 ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            
+            ctx.scale(dpr, dpr);
+            canvas.style.width = `${rect.width}px`;
+            canvas.style.height = `${rect.height}px`;
+
+            // Set default line styles
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Restore state if needed (basic redraw)
+            redrawPaths();
+        }
+
+        // Initialize Canvas
+        window.addEventListener('resize', resizeCanvas);
+
+        // Pointer Events for unified Mouse/Touch/Stylus handling
+        canvas.addEventListener('pointerdown', startDrawing);
+        canvas.addEventListener('pointermove', draw);
+        canvas.addEventListener('pointerup', stopDrawing);
+        canvas.addEventListener('pointercancel', stopDrawing);
+        canvas.addEventListener('pointerout', stopDrawing);
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top,
+                pressure: e.pressure || 1 // Support for stylus pressure if desired later
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            currentPath = [{ x: pos.x, y: pos.y, color: currentTool === 'eraser' ? '#ffffff' : currentColor, size: currentThickness }];
+            
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            
+            // Draw a dot on simple click
+            ctx.fillStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+            ctx.arc(pos.x, pos.y, currentThickness / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            
+            e.preventDefault(); // Prevent scrolling on touch
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            // Use coalesced events for smoother stylus rendering if available
+            const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+            
+            for (let event of events) {
+                const pos = getPointerPos(event);
+                
+                ctx.lineTo(pos.x, pos.y);
+                ctx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+                ctx.lineWidth = currentTool === 'eraser' ? currentThickness * 4 : currentThickness; // Eraser is thicker
+                ctx.stroke();
+                
+                currentPath.push({ x: pos.x, y: pos.y });
+            }
+            e.preventDefault();
+        }
+
+        function stopDrawing(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+            
+            if (currentPath.length > 0) {
+                paths.push([...currentPath]);
+            }
+            ctx.beginPath(); // Reset path
+        }
+
+        // Toolbar Functions
+        function setTool(tool) {
+            currentTool = tool;
+            document.getElementById('btn-pen').classList.remove('tool-active');
+            document.getElementById('btn-eraser').classList.remove('tool-active');
+            
+            if(tool === 'pen') {
+                document.getElementById('btn-pen').classList.add('tool-active');
+                canvas.style.cursor = 'crosshair';
+            } else {
+                document.getElementById('btn-eraser').classList.add('tool-active', 'bg-slate-100');
+                canvas.style.cursor = 'cell';
+            }
+        }
+
+        function setColor(color, btnRef) {
+            currentColor = color;
+            if(currentTool === 'eraser') setTool('pen');
+            
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.replace('border-slate-800', 'border-transparent'));
+            btnRef.classList.replace('border-transparent', 'border-slate-800');
+        }
+
+        function setThickness(size, btnRef) {
+            currentThickness = size;
+            document.querySelectorAll('.thick-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50');
+                btn.classList.add('border-transparent');
+            });
+            btnRef.classList.replace('border-transparent', 'border-blue-500');
+            btnRef.classList.add('bg-blue-50');
+        }
+
+        function clearBoard() {
+            const rect = container.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            paths = [];
+        }
+
+        function undo() {
+            paths.pop();
+            redrawPaths();
+        }
+
+        function redrawPaths() {
+            const rect = container.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            
+            paths.forEach(path => {
+                if(path.length === 0) return;
+                
+                ctx.beginPath();
+                ctx.moveTo(path[0].x, path[0].y);
+                ctx.strokeStyle = path[0].color;
+                ctx.lineWidth = path[0].color === '#ffffff' ? path[0].size * 4 : path[0].size;
+                
+                for(let i = 1; i < path.length; i++) {
+                    ctx.lineTo(path[i].x, path[i].y);
+                }
+                ctx.stroke();
+            });
+        }
+
+        /* ==========================================================================
+           4. MODALS & UTILS
+           ========================================================================== */
+        function openIndexModal() {
+            const modal = document.getElementById('index-modal');
+            const content = document.getElementById('index-modal-content');
+            const list = document.getElementById('index-list');
+            
+            list.innerHTML = '';
+            slides.forEach((s, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <button onclick="jumpToSlide(${idx})" class="w-full text-left p-3 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition text-sm font-medium text-slate-600 border border-slate-100 flex items-center justify-between">
+                        <span class="truncate pr-2">${idx + 1}. ${s.title}</span>
+                        ${idx === currentSlide ? '<span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>' : ''}
+                    </button>
+                `;
+                list.appendChild(li);
+            });
+
+            modal.classList.remove('hidden');
+            // Small delay to trigger CSS transition
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeIndexModal() {
+            const modal = document.getElementById('index-modal');
+            const content = document.getElementById('index-modal-content');
+            
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function jumpToSlide(index) {
+            currentSlide = index;
+            renderSlide(currentSlide);
+            closeIndexModal();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // INIT
+        window.onload = () => {
+            renderSlide(0);
+            resizeCanvas();
+        };
+
+    </script>
+</body>
+</html>
